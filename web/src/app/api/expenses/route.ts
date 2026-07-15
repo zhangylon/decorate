@@ -3,6 +3,7 @@ import { z } from "zod";
 import { auth } from "@/lib/auth";
 import { checkBudgetOverrun } from "@/lib/budget-service";
 import { requireProjectAccess } from "@/lib/project-access";
+import { assertRoomInProject } from "@/lib/room-utils";
 import { prisma } from "@/lib/db";
 
 const createSchema = z.object({
@@ -11,6 +12,7 @@ const createSchema = z.object({
   note: z.string().optional(),
   receiptUrl: z.string().optional(),
   procurementItemId: z.string().optional(),
+  roomId: z.string().nullable().optional(),
   recordedAt: z.string().datetime().optional(),
 });
 
@@ -36,6 +38,7 @@ export async function GET(request: Request) {
     include: {
       budgetCategory: true,
       procurementItem: true,
+      room: { select: { id: true, name: true } },
     },
     orderBy: { recordedAt: "desc" },
   });
@@ -70,6 +73,14 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "预算分类不存在" }, { status: 400 });
   }
 
+  const roomOk = await assertRoomInProject(
+    membership.projectId,
+    parsed.data.roomId,
+  );
+  if (!roomOk) {
+    return NextResponse.json({ error: "房间无效" }, { status: 400 });
+  }
+
   const expense = await prisma.$transaction(async (tx) => {
     const created = await tx.expense.create({
       data: {
@@ -79,11 +90,16 @@ export async function POST(request: Request) {
         note: parsed.data.note,
         receiptUrl: parsed.data.receiptUrl,
         procurementItemId: parsed.data.procurementItemId,
+        roomId: parsed.data.roomId ?? null,
         recordedAt: parsed.data.recordedAt
           ? new Date(parsed.data.recordedAt)
           : new Date(),
       },
-      include: { budgetCategory: true, procurementItem: true },
+      include: {
+        budgetCategory: true,
+        procurementItem: true,
+        room: { select: { id: true, name: true } },
+      },
     });
 
     if (parsed.data.procurementItemId) {

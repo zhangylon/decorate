@@ -21,17 +21,21 @@ import { cn } from "@/lib/utils";
 
 type Category = { id: string; name: string };
 type ProcurementOption = { id: string; name: string };
+type RoomOption = { id: string; name: string };
 
 export function QuickExpenseForm({
   categories,
+  rooms = [],
   procurementItems = [],
 }: {
   categories: Category[];
+  rooms?: RoomOption[];
   procurementItems?: ProcurementOption[];
 }) {
   const router = useRouter();
   const [amount, setAmount] = useState("");
   const [categoryId, setCategoryId] = useState(categories[0]?.id ?? "");
+  const [roomId, setRoomId] = useState<string>("none");
   const [procurementItemId, setProcurementItemId] = useState<string>("none");
   const [note, setNote] = useState("");
   const [receipt, setReceipt] = useState<File | null>(null);
@@ -67,6 +71,7 @@ export function QuickExpenseForm({
           budgetCategoryId: categoryId,
           note: note || undefined,
           receiptUrl,
+          roomId: roomId === "none" ? null : roomId,
           procurementItemId:
             procurementItemId === "none" ? undefined : procurementItemId,
         }),
@@ -155,6 +160,34 @@ export function QuickExpenseForm({
               </SelectContent>
             </Select>
           </div>
+
+          {rooms.length > 0 && (
+            <div className="space-y-2">
+              <Label htmlFor="room">关联房间（可选）</Label>
+              <Select
+                value={roomId}
+                onValueChange={(value) => value && setRoomId(value)}
+              >
+                <SelectTrigger id="room" className="cursor-pointer">
+                  <SelectValue
+                    placeholder="不关联"
+                    labels={{ none: "不关联" }}
+                    getLabel={(id) =>
+                      rooms.find((room) => room.id === id)?.name
+                    }
+                  />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="none">不关联</SelectItem>
+                  {rooms.map((room) => (
+                    <SelectItem key={room.id} value={room.id}>
+                      {room.name}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+          )}
 
           {procurementItems.length > 0 && (
             <div className="space-y-2">

@@ -1,5 +1,6 @@
 import { getSession } from "@/lib/cached-auth";
 import { ProcurementPageClient } from "@/components/procurement-page-client";
+import { listSelectableBudgetCategories } from "@/lib/budget-category-options";
 import { canWrite, requireProjectAccess } from "@/lib/project-access";
 import { prisma } from "@/lib/db";
 
@@ -14,11 +15,7 @@ export default async function ProcurementPage() {
       include: { budgetCategory: true },
       orderBy: [{ phase: "asc" }, { name: "asc" }],
     }),
-    prisma.budgetCategory.findMany({
-      where: { projectId: membership.projectId },
-      orderBy: { sortOrder: "asc" },
-      select: { id: true, name: true },
-    }),
+    listSelectableBudgetCategories(membership.projectId),
   ]);
 
   const serialized = items.map((item) => ({

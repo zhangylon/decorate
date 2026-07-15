@@ -3,13 +3,21 @@ import { formatCurrency } from "@/lib/format";
 import { BudgetEditor } from "@/components/budget-editor";
 import { getBudgetSummary } from "@/lib/budget-service";
 import { requireProjectAccess, canWrite } from "@/lib/project-access";
+import { prisma } from "@/lib/db";
 
 export default async function BudgetPage() {
   const session = await getSession();
   const membership = await requireProjectAccess(session!.user!.id, "read");
   if (!membership) return null;
 
-  const summary = await getBudgetSummary(membership.projectId);
+  const [summary, rooms] = await Promise.all([
+    getBudgetSummary(membership.projectId),
+    prisma.room.findMany({
+      where: { projectId: membership.projectId },
+      orderBy: [{ sortOrder: "asc" }, { name: "asc" }],
+      select: { id: true, name: true },
+    }),
+  ]);
 
   return (
     <div className="space-y-6">
@@ -22,6 +30,7 @@ export default async function BudgetPage() {
       </div>
       <BudgetEditor
         categories={summary.categories}
+        rooms={rooms}
         canEdit={canWrite(membership.role)}
       />
     </div>

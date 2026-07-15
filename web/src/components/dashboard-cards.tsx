@@ -5,6 +5,7 @@ import { formatCurrency } from "@/lib/format";
 type CategorySummary = {
   id: string;
   name: string;
+  roomName?: string | null;
   estimated: number;
   spent: number;
   committed: number;
@@ -85,6 +86,9 @@ export function CategoryProgressList({
                 <div>
                   <p className="font-medium text-slate-900">{category.name}</p>
                   <p className="text-sm text-slate-500">
+                    {category.roomName ? (
+                      <span className="mr-2 text-teal-700">{category.roomName}</span>
+                    ) : null}
                     已花 {formatCurrency(category.spent)} · 已承诺{" "}
                     {formatCurrency(category.committed)}
                   </p>

@@ -4,17 +4,25 @@ import { PrismaMariaDb } from "@prisma/adapter-mariadb";
 const globalForPrisma = globalThis as unknown as {
   prisma: PrismaClient | undefined;
   adapter: PrismaMariaDb | undefined;
+  /** Bump when Prisma schema fields/models change so stale HMR caches are dropped. */
+  prismaSchemaVersion: number | undefined;
 };
+
+/** Increment when adding/removing Prisma models or fields (e.g. BudgetCategory.parentId). */
+const PRISMA_SCHEMA_VERSION = 4;
 
 const REQUIRED_MODELS = [
   "projectPhase",
   "inspection",
   "constructionLog",
   "drawing",
+  "room",
 ] as const;
 
 function isStalePrismaClient(client: PrismaClient) {
-  return REQUIRED_MODELS.some((model) => !(model in client));
+  if (REQUIRED_MODELS.some((model) => !(model in client))) return true;
+  if (globalForPrisma.prismaSchemaVersion !== PRISMA_SCHEMA_VERSION) return true;
+  return false;
 }
 
 function getDatabaseConfig() {
@@ -70,6 +78,7 @@ function getPrismaClient() {
   const client = createPrismaClient();
   if (process.env.NODE_ENV !== "production") {
     globalForPrisma.prisma = client;
+    globalForPrisma.prismaSchemaVersion = PRISMA_SCHEMA_VERSION;
   }
   return client;
 }

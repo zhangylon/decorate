@@ -22,6 +22,7 @@ type Expense = {
   recordedAt: string;
   budgetCategory: { id: string; name: string };
   procurementItem: { name: string } | null;
+  room: { id: string; name: string } | null;
 };
 
 type Category = { id: string; name: string };
@@ -100,6 +101,7 @@ export function ExpensesList({
                   <tr className="border-b border-slate-200 text-left text-slate-500">
                     <th className="px-3 py-2">日期</th>
                     <th className="px-3 py-2">分类</th>
+                    <th className="px-3 py-2">房间</th>
                     <th className="px-3 py-2">金额</th>
                     <th className="px-3 py-2">备注</th>
                     <th className="px-3 py-2">采购项</th>
@@ -113,6 +115,9 @@ export function ExpensesList({
                         {new Date(expense.recordedAt).toLocaleDateString("zh-CN")}
                       </td>
                       <td className="px-3 py-3">{expense.budgetCategory.name}</td>
+                      <td className="px-3 py-3 text-slate-600">
+                        {expense.room?.name ?? "-"}
+                      </td>
                       <td className="px-3 py-3 font-semibold text-teal-700">
                         {formatCurrency(expense.amount)}
                       </td>
