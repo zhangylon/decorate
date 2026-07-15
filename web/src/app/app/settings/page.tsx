@@ -3,6 +3,7 @@ import { CreateProjectForm } from "@/components/create-project-form";
 import { InviteMemberForm } from "@/components/invite-member-form";
 import { InvitationList } from "@/components/invitation-list";
 import { ProjectNameForm } from "@/components/project-name-form";
+import { RestartOnboardingButton } from "@/components/restart-onboarding-button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { canAdmin, requireProjectAccess } from "@/lib/project-access";
@@ -49,16 +50,19 @@ export default async function SettingsPage() {
             <p className="text-sm text-slate-600">{session?.user?.email}</p>
             <p className="text-sm text-slate-500">角色：{membership.role}</p>
           </div>
-          <form
-            action={async () => {
-              "use server";
-              await signOut({ redirectTo: "/" });
-            }}
-          >
-            <Button type="submit" variant="outline" className="cursor-pointer">
-              退出登录
-            </Button>
-          </form>
+          <div className="flex flex-wrap gap-2">
+            <RestartOnboardingButton />
+            <form
+              action={async () => {
+                "use server";
+                await signOut({ redirectTo: "/" });
+              }}
+            >
+              <Button type="submit" variant="outline" className="cursor-pointer">
+                退出登录
+              </Button>
+            </form>
+          </div>
         </CardContent>
       </Card>
 

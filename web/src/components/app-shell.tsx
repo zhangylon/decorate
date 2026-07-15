@@ -23,6 +23,7 @@ import {
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { ProjectSwitcher } from "@/components/project-switcher";
+import { OnboardingTour } from "@/components/onboarding-tour";
 import {
   Sheet,
   SheetContent,
@@ -34,18 +35,18 @@ import {
 const SIDEBAR_KEY = "decorate-sidebar-collapsed";
 
 const desktopNav = [
-  { href: "/app", label: "概览", icon: Home },
-  { href: "/app/rooms", label: "房间", icon: DoorOpen },
-  { href: "/app/budget", label: "预算", icon: Wallet },
-  { href: "/app/expenses", label: "支出", icon: ClipboardList },
-  { href: "/app/procurement", label: "采购", icon: Package },
-  { href: "/app/phases", label: "工序", icon: Layers },
-  { href: "/app/gantt", label: "甘特图", icon: ChartGantt },
-  { href: "/app/inspections", label: "验收", icon: ClipboardCheck },
-  { href: "/app/logs", label: "日志", icon: NotebookPen },
-  { href: "/app/drawings", label: "图纸", icon: FileImage },
-  { href: "/app/notifications", label: "通知", icon: Bell },
-  { href: "/app/settings", label: "设置", icon: Settings },
+  { href: "/app", label: "概览", icon: Home, tour: "nav-home" },
+  { href: "/app/rooms", label: "房间", icon: DoorOpen, tour: "nav-rooms" },
+  { href: "/app/budget", label: "预算", icon: Wallet, tour: "nav-budget" },
+  { href: "/app/expenses", label: "支出", icon: ClipboardList, tour: "nav-expenses" },
+  { href: "/app/procurement", label: "采购", icon: Package, tour: "nav-procurement" },
+  { href: "/app/phases", label: "工序", icon: Layers, tour: "nav-phases" },
+  { href: "/app/gantt", label: "甘特图", icon: ChartGantt, tour: "nav-gantt" },
+  { href: "/app/inspections", label: "验收", icon: ClipboardCheck, tour: "nav-inspections" },
+  { href: "/app/logs", label: "日志", icon: NotebookPen, tour: "nav-logs" },
+  { href: "/app/drawings", label: "图纸", icon: FileImage, tour: "nav-drawings" },
+  { href: "/app/notifications", label: "通知", icon: Bell, tour: "nav-notifications" },
+  { href: "/app/settings", label: "设置", icon: Settings, tour: "nav-settings" },
 ];
 
 const mobileNav = [
@@ -60,11 +61,13 @@ export function AppShell({
   unreadCount = 0,
   projects = [],
   activeProjectId = "",
+  showOnboarding = false,
 }: {
   children: React.ReactNode;
   unreadCount?: number;
   projects?: Array<{ id: string; name: string; role: string }>;
   activeProjectId?: string;
+  showOnboarding?: boolean;
 }) {
   const pathname = usePathname();
   const [menuOpen, setMenuOpen] = useState(false);
@@ -72,11 +75,17 @@ export function AppShell({
 
   useEffect(() => {
     try {
+      // Keep sidebar expanded while guiding so targets are visible
+      if (showOnboarding) {
+        setCollapsed(false);
+        localStorage.setItem(SIDEBAR_KEY, "0");
+        return;
+      }
       setCollapsed(localStorage.getItem(SIDEBAR_KEY) === "1");
     } catch {
       // ignore
     }
-  }, []);
+  }, [showOnboarding]);
 
   function toggleCollapsed() {
     setCollapsed((prev) => {
@@ -99,6 +108,7 @@ export function AppShell({
 
   return (
     <div className="flex min-h-screen bg-[#F8FAFC]">
+      <OnboardingTour enabled={showOnboarding} />
       {/* Desktop sidebar — flush left, collapsible */}
       <aside
         className={cn(
@@ -144,6 +154,7 @@ export function AppShell({
                 <Link
                   key={item.href}
                   href={item.href}
+                  data-tour={item.tour}
                   title={collapsed ? item.label : undefined}
                   className={cn(
                     "relative flex cursor-pointer items-center rounded-lg text-sm font-medium transition-colors duration-200",
@@ -179,6 +190,7 @@ export function AppShell({
           <button
             type="button"
             onClick={toggleCollapsed}
+            data-tour="sidebar-collapse"
             className="mt-3 flex h-9 w-full cursor-pointer items-center justify-center rounded-lg border border-slate-200 text-slate-600 transition-colors hover:bg-slate-50"
             title={collapsed ? "展开菜单" : "收起菜单"}
             aria-label={collapsed ? "展开菜单" : "收起菜单"}

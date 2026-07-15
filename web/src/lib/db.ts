@@ -9,7 +9,7 @@ const globalForPrisma = globalThis as unknown as {
 };
 
 /** Increment when adding/removing Prisma models or fields (e.g. BudgetCategory.parentId). */
-const PRISMA_SCHEMA_VERSION = 4;
+const PRISMA_SCHEMA_VERSION = 6;
 
 const REQUIRED_MODELS = [
   "projectPhase",

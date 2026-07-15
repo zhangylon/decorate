@@ -7,6 +7,7 @@ import {
   listUserProjects,
   requireProjectAccess,
 } from "@/lib/project-access";
+import { prisma } from "@/lib/db";
 
 export default async function AppLayout({
   children,
@@ -20,11 +21,15 @@ export default async function AppLayout({
 
   const userId = session.user.id;
 
-  const [, unreadCount, memberships, activeMembership] = await Promise.all([
+  const [, unreadCount, memberships, activeMembership, user] = await Promise.all([
     ensureDefaultProject(userId),
     getUnreadNotificationCount(userId),
     listUserProjects(userId),
     requireProjectAccess(userId, "read"),
+    prisma.user.findUnique({
+      where: { id: userId },
+      select: { onboardingCompletedAt: true },
+    }),
   ]);
 
   const projects = memberships.map((item) => ({
@@ -38,6 +43,7 @@ export default async function AppLayout({
       unreadCount={unreadCount}
       projects={projects}
       activeProjectId={activeMembership?.projectId ?? projects[0]?.id ?? ""}
+      showOnboarding={!user?.onboardingCompletedAt}
     >
       {children}
     </AppShell>

@@ -12,23 +12,28 @@ export default async function ProcurementPage() {
   const [items, categories] = await Promise.all([
     prisma.procurementItem.findMany({
       where: { projectId: membership.projectId },
-      include: { budgetCategory: true },
+      include: { budgetCategory: { select: { name: true } } },
       orderBy: [{ phase: "asc" }, { name: "asc" }],
     }),
     listSelectableBudgetCategories(membership.projectId),
   ]);
 
   const serialized = items.map((item) => ({
-    ...item,
+    id: item.id,
+    name: item.name,
+    phase: item.phase,
+    status: item.status,
     quantity: Number(item.quantity),
+    unit: item.unit,
     estimatedUnitPrice: Number(item.estimatedUnitPrice),
     requiredByDate: item.requiredByDate?.toISOString() ?? null,
+    budgetCategory: { name: item.budgetCategory.name },
   }));
 
   return (
     <ProcurementPageClient
       items={serialized}
-      categories={categories}
+      categories={categories.map((c) => ({ id: c.id, name: c.name }))}
       canEdit={canWrite(membership.role)}
     />
   );
